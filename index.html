@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zomato Clone - Mini App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #e23744;
+    }
+    .menu-container, .cart-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .card {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .card h3 {
+      margin: 0;
+      color: #333;
+    }
+    .card p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #555;
+    }
+    button {
+      background: #e23744;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button:hover {
+      background: #c02e38;
+    }
+    pre {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>🍔 Zomato Clone - Mini App</h1>
+
+  <h2>Menu</h2>
+  <div class="menu-container" id="menuContainer"></div>
+
+  <h2>Your Cart</h2>
+  <div class="cart-container" id="cartContainer"></div>
+
+  <h2>Invoice</h2>
+  <pre id="invoice"></pre>
+
+  <script>
+    // 1. Store menu items in objects
+    const menu = {
+      1: { id: 1, name: "Margherita Pizza", price: 250, category: "Pizza" },
+      2: { id: 2, name: "Veg Burger", price: 120, category: "Burger" },
+      3: { id: 3, name: "Pasta Alfredo", price: 200, category: "Pasta" },
+      4: { id: 4, name: "French Fries", price: 80, category: "Snacks" },
+      5: { id: 5, name: "Cold Coffee", price: 90, category: "Beverages" }
+    };
+
+    let cart = [];
+
+    // 2. Render Menu with destructuring & template literals
+    function renderMenu() {
+      const container = document.getElementById("menuContainer");
+      container.innerHTML = "";
+      for (let key in menu) {
+        const { name, price, category } = menu[key]; // destructuring
+        container.innerHTML += `
+          <div class="card">
+            <h3>${name}</h3>
+            <p>Category: ${category}</p>
+            <p>Price: ₹${price}</p>
+            <button onclick="addToCart(${key})">Add to Cart</button>
+          </div>
+        `;
+      }
+    }
+
+    // 3. Add items to cart using spread operator
+    function addToCart(id) {
+      const item = menu[id];
+      cart = [...cart, item]; // spread operator ensures non-mutation
+      renderCart();
+    }
+
+    // Render Cart
+    function renderCart() {
+      const container = document.getElementById("cartContainer");
+      container.innerHTML = "";
+      cart.forEach(({ name, price }, index) => {
+        container.innerHTML += `
+          <div class="card">
+            <h3>${name}</h3>
+            <p>Price: ₹${price}</p>
+            <button onclick="removeFromCart(${index})">Remove</button>
+          </div>
+        `;
+      });
+      generateInvoice();
+    }
+
+    // Remove item from cart
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    // 4. Function to calculate bill using rest parameter
+    function calculateBill(...items) {
+      return items.reduce((acc, item) => acc + item.price, 0);
+    }
+
+    // 5. Generate invoice using template literals
+    function generateInvoice() {
+      const customer = {
+        name: "Rahul",
+        contact: {
+          phone: "9876543210"
+          // email is missing → optional chaining demo
+        }
+      };
+
+      let invoiceText = `Customer: ${customer.name}
+Phone: ${customer.contact?.phone}
+Email: ${customer.contact?.email || "Not Provided"} 
+
+Ordered Items:
+---------------------------------
+`;
+
+      cart.forEach(({ name, price }) => {
+        invoiceText += `${name} - ₹${price}\n`;
+      });
+
+      invoiceText += `---------------------------------
+Total: ₹${calculateBill(...cart)}
+      `;
+
+      document.getElementById("invoice").textContent = invoiceText;
+    }
+
+    // Initial Render
+    renderMenu();
+  </script>
+</body>
+</html>
